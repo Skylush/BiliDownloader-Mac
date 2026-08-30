@@ -1,63 +1,68 @@
-# BiliDownloader
+# BiliDownloader for macOS
 
-![tag](https://img.shields.io/badge/Language-Python3,_C++-orange.svg) ![tag](https://img.shields.io/badge/License-MIT-green.svg)
+这是基于 [Majjcom/BiliDownloader](https://github.com/Majjcom/BiliDownloader) 重构的 macOS 原生客户端。新客户端使用 SwiftUI、URLSession 和 Swift Concurrency，不依赖 Python 或 Qt。
 
-## 介绍
+> 当前原生版本覆盖普通视频主链路。旧版 PySide 源码仍保留在 `src/`，方便对照尚未迁移的番剧、弹幕和二维码登录能力。
 
-这是一款开源的 b 站 视频下载器
+## 已实现
 
-## 使用
+- 输入视频链接、BV 号、AV 号或 `b23.tv` 短链
+- 原生视频信息、UP 主、封面和分P展示
+- 多分P选择和可用画质选择
+- WBI 签名及 DASH 音视频流解析
+- 下载任务队列、取消、失败重试和 Finder 定位
+- 自动优先选择兼容 QuickTime 的 AVC 流
+- FFmpeg 无损合并音视频
+- 自定义保存目录和可选 Cookie
 
-发行版在Windows中安装即可使用
+## 环境
 
-输入BV号、AV号、MD号或EP号即可获取视频 (MD号是指番剧详情页面链接上的**mdxxxx**)
+- macOS 14 Sonoma 或更高版本
+- Swift 6.0 或更高版本（完整开发体验建议安装 Xcode）
+- [FFmpeg](https://ffmpeg.org/)：`brew install ffmpeg`
 
-![](imgs/2025-06-03_00-27-47.png)
+## 开发运行
 
-------
+Swift Package 可以直接用 Xcode 打开：
 
-你可以在**设置界面**设置<u>下载位置</u>
+```bash
+open Package.swift
+```
 
-在部分情况下，你需要在设置界面通过二维码登录b站账号来下载部分会员资源
+也可以从命令行构建：
 
-***本应用不提供会员资源的直接下载。如需下载会员资源，请登录拥有大会员的账号进行下载操作***
+```bash
+swift build
+swift run BiliDownloader
+```
 
-------
+## 构建 `.app`
 
-确认信息后，选择分集，左侧打勾即可下载
+```bash
+./scripts/build-macos-app.sh
+open dist/BiliDownloader.app
+```
 
-------
+脚本生成 ad-hoc 签名的 `dist/BiliDownloader.app`。公开分发时仍需使用 Apple Developer ID 签名并公证。
 
-在下一页，选择视频清晰度和视频编码，你也可以在这里临时修改保存路径
+## 项目结构
 
-------
+```text
+Package.swift
+macOS/BiliDownloader/
+├── Info.plist
+└── Sources/
+    ├── BiliDownloaderApp.swift  # App 生命周期
+    ├── ContentView.swift        # 原生界面
+    ├── Models.swift             # 领域模型
+    ├── BilibiliService.swift    # API 与 WBI 签名
+    ├── VideoLibrary.swift       # 视频解析状态
+    └── DownloadManager.swift    # 下载、合并与任务状态
+src/                              # 上游 PySide 旧客户端（迁移参照）
+```
 
-随后点击提交即可开始下载
+## 使用说明
 
-------
+应用不会绕过哔哩哔哩的访问控制。部分内容和画质需要在设置中填写当前账号的 Cookie，且账号本身必须拥有对应观看权限。请遵守平台条款和著作权规则，仅下载你有权保存的内容。
 
-## 注意事项
-
-目前暂不提供 **杜比音效** 资源的下载
-
-部分视频需要 **大会员** 才能下载完整视频，请在<u>**设置**</u>中登录账号
-
-部分清晰度需要 **大会员** 才能下载，请在设置中登录
-
-## 其他
-
-Windows可执行文件通过Nuitka构建
-
-## 演示图片
-
-![](imgs/2025-06-03_00-28-40.png)
-
-![](imgs/2025-06-03_00-28-57.png)
-
-![](imgs/2025-06-03_00-29-05.png)
-
-
-
-尾注：感谢[吾爱破解论坛](www.52pojie.cn)
-
-maj001@www.52pojie.cn
+本项目沿用上游的 [MIT License](LICENSE)。

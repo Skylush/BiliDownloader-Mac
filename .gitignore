@@ -116,3 +116,10 @@ dmypy.json
 
 /src/Lib/bd_client/const.py
 /starter/*.txt
+
+# Swift / macOS native client
+/.build/
+/.swiftpm/
+/dist/
+*.xcodeproj/xcuserdata/
+.DS_Store
