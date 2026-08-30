@@ -45,10 +45,28 @@ open dist/BiliDownloader.app
 
 脚本生成 ad-hoc 签名的 `dist/BiliDownloader.app`。公开分发时仍需使用 Apple Developer ID 签名并公证。
 
+## GitHub Actions 自动构建与发布
+
+仓库包含 `.github/workflows/macos.yml`：
+
+- 推送到 `main`、`codex/**` 或发起 Pull Request 时，自动构建 Apple Silicon 与 Intel 两个版本。
+- 每次构建完成后，可在 GitHub 的 **Actions → 对应任务 → Artifacts** 下载压缩包，构建产物保留 14 天。
+- 推送 `v` 开头的版本标签时，还会自动创建 GitHub Release，并附带两个架构的应用及 SHA-256 文件。
+
+发布新版本：
+
+```bash
+git tag -a v1.0.0 -m "BiliDownloader 1.0.0"
+git push origin v1.0.0
+```
+
+工作流使用 GitHub 提供的临时 `GITHUB_TOKEN` 创建 Release，不需要配置额外密钥。产物采用 ad-hoc 签名；如需消除其他 Mac 上的 Gatekeeper 提示，需要另行配置 Apple Developer ID 证书和公证凭据。
+
 ## 项目结构
 
 ```text
 Package.swift
+.github/workflows/macos.yml          # CI 构建与 Release 发布
 macOS/BiliDownloader/
 ├── Info.plist
 └── Sources/
